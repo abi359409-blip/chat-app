@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fake OTP Chat App</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f2f2f2;
+    }
+    input {
+      padding: 10px;
+      margin: 5px;
+      width: 70%;
+    }
+    button {
+      padding: 10px;
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    #messages {
+      height: 300px;
+      overflow-y: scroll;
+      background: white;
+      margin: 10px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Fake SMS Chat App</h2>
+
+<div id="login">
+  <input type="text" id="phone" placeholder="Enter phone number"><br>
+  <button onclick="sendOTP()">Send OTP</button><br>
+
+  <input type="text" id="otp" placeholder="Enter OTP"><br>
+  <button onclick="verifyOTP()">Verify</button>
+</div>
+
+<div id="chat" style="display:none;">
+  <div id="messages"></div>
+
+  <input type="text" id="messageInput" placeholder="Type message">
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+  // 🔥 PASTE YOUR FIREBASE CONFIG HERE
+  const firebaseConfig = {
+    apiKey: "AIzaSyBCM8hfQnR7h2ICwNgClGwQ6S9at64qdIs",
+    authDomain: "chatting-app-dfcdc.firebaseapp.com",
+    projectId: "chatting-app-dfcdc",
+    storageBucket: "chatting-app-dfcdc.firebasestorage.app",
+    messagingSenderId: "42776411719",
+    appId: "1:42776411719:web:228f0a675e60d74a723b62"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const db = firebase.firestore();
+
+  // Anonymous Login
+  firebase.auth().signInAnonymously()
+    .then(() => console.log("Anonymous login success"))
+    .catch((error) => console.error(error));
+
+  // Fake OTP
+  const FAKE_OTP = "123456";
+
+  function sendOTP() {
+    alert("Fake OTP sent: 123456");
+  }
+
+  function verifyOTP() {
+    const enteredOTP = document.getElementById("otp").value;
+
+    if (enteredOTP === FAKE_OTP) {
+      document.getElementById("login").style.display = "none";
+      document.getElementById("chat").style.display = "block";
+    } else {
+      alert("Wrong OTP");
+    }
+  }
+
+  // Send Message
+  function sendMessage() {
+    const message = document.getElementById("messageInput").value;
+    if (message === "") return;
+
+    db.collection("messages").add({
+      text: message,
+      time: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    document.getElementById("messageInput").value = "";
+  }
+
+  // Realtime Messages
+  db.collection("messages")
+    .orderBy("time")
+    .onSnapshot(snapshot => {
+      const messagesDiv = document.getElementById("messages");
+      messagesDiv.innerHTML = "";
+
+      snapshot.forEach(doc => {
+        const msg = doc.data();
+        messagesDiv.innerHTML += `<p>${msg.text}</p>`;
+      });
+    });
+
+</script>
+
+</body>
+</html>
